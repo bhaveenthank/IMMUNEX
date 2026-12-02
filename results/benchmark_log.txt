@@ -1,0 +1,118 @@
+[1/90] main synthetic-low-s103  (4s)
+[2/90] main synthetic-low-s100  (5s)
+[3/90] main synthetic-low-s101  (5s)
+[4/90] main synthetic-low-s105  (5s)
+[5/90] main synthetic-low-s102  (5s)
+[6/90] main synthetic-low-s108  (5s)
+[7/90] main synthetic-low-s104  (5s)
+[8/90] main synthetic-low-s107  (5s)
+[9/90] main synthetic-low-s106  (5s)
+[10/90] main synthetic-low-s109  (7s)
+[11/90] main synthetic-normal-s106  (8s)
+[12/90] main synthetic-normal-s102  (8s)
+[13/90] main synthetic-normal-s105  (8s)
+[14/90] main synthetic-normal-s103  (8s)
+[15/90] main synthetic-normal-s101  (8s)
+[16/90] main synthetic-normal-s107  (8s)
+[17/90] main synthetic-normal-s104  (8s)
+[18/90] main synthetic-normal-s100  (8s)
+[19/90] main synthetic-normal-s108  (11s)
+[20/90] main synthetic-normal-s109  (12s)
+[21/90] main synthetic-high-s108  (16s)
+[22/90] main synthetic-high-s105  (16s)
+[23/90] main synthetic-high-s104  (17s)
+[24/90] main synthetic-high-s106  (18s)
+[25/90] main synthetic-high-s103  (18s)
+[26/90] main synthetic-high-s100  (18s)
+[27/90] main synthetic-high-s102  (18s)
+[28/90] main synthetic-high-s101  (18s)
+[29/90] main synthetic-high-s107  (19s)
+[30/90] main synthetic-stress-s100  (25s)
+[31/90] main synthetic-stress-s101  (26s)
+[32/90] main synthetic-stress-s106  (26s)
+[33/90] main synthetic-high-s109  (26s)
+[34/90] main synthetic-stress-s105  (26s)
+[35/90] main synthetic-stress-s102  (26s)
+[36/90] main synthetic-stress-s104  (27s)
+[37/90] main synthetic-stress-s103  (27s)
+[38/90] main synthetic-stress-s107  (28s)
+[39/90] footwear footwear-normal-s100  (30s)
+[40/90] footwear footwear-normal-s102  (31s)
+[41/90] footwear footwear-normal-s101  (31s)
+[42/90] footwear footwear-normal-s103  (32s)
+[43/90] footwear footwear-normal-s104  (32s)
+[44/90] footwear footwear-normal-s105  (33s)
+[45/90] footwear footwear-normal-s106  (33s)
+[46/90] main synthetic-stress-s108  (34s)
+[47/90] main synthetic-stress-s109  (35s)
+[48/90] footwear footwear-normal-s107  (35s)
+[49/90] footwear footwear-normal-s109  (36s)
+[50/90] footwear footwear-normal-s108  (36s)
+[51/90] footwear footwear-stress-s101  (41s)
+[52/90] footwear footwear-stress-s100  (42s)
+[53/90] footwear footwear-stress-s102  (42s)
+[54/90] footwear footwear-stress-s103  (44s)
+[55/90] footwear footwear-stress-s108  (44s)
+[56/90] footwear footwear-stress-s104  (44s)
+[57/90] footwear footwear-stress-s105  (45s)
+[58/90] footwear footwear-stress-s106  (46s)
+[59/90] ablation synthetic-normal-s101  (46s)
+[60/90] footwear footwear-stress-s107  (47s)
+[61/90] ablation synthetic-normal-s100  (47s)
+[62/90] ablation synthetic-normal-s102  (48s)
+[63/90] ablation synthetic-normal-s103  (49s)
+[64/90] ablation synthetic-normal-s104  (49s)
+[65/90] ablation synthetic-normal-s105  (49s)
+[66/90] ablation synthetic-normal-s106  (50s)
+[67/90] ablation synthetic-normal-s108  (51s)
+[68/90] ablation synthetic-normal-s107  (51s)
+[69/90] ablation synthetic-normal-s109  (51s)
+[70/90] footwear footwear-stress-s109  (52s)
+[71/90] ablation synthetic-stress-s106  (63s)
+[72/90] ablation synthetic-stress-s105  (64s)
+[73/90] ablation synthetic-stress-s102  (64s)
+[74/90] ablation synthetic-stress-s100  (64s)
+[75/90] ablation synthetic-stress-s104  (66s)
+[76/90] ablation synthetic-stress-s103  (66s)
+[77/90] ablation synthetic-stress-s101  (66s)
+[78/90] nature_lens synthetic-nature_lens-s102  (67s)
+[79/90] nature_lens synthetic-nature_lens-s101  (68s)
+[80/90] nature_lens synthetic-nature_lens-s103  (68s)
+[81/90] nature_lens synthetic-nature_lens-s104  (69s)
+[82/90] ablation synthetic-stress-s108  (69s)
+[83/90] nature_lens synthetic-nature_lens-s105  (69s)
+[84/90] nature_lens synthetic-nature_lens-s100  (69s)
+[85/90] ablation synthetic-stress-s107  (70s)
+[86/90] nature_lens synthetic-nature_lens-s106  (70s)
+[87/90] nature_lens synthetic-nature_lens-s108  (70s)
+[88/90] nature_lens synthetic-nature_lens-s107  (70s)
+[89/90] nature_lens synthetic-nature_lens-s109  (71s)
+[90/90] ablation synthetic-stress-s109  (75s)
+{
+  "finished": "2026-12-02 23:35:56",
+  "git_commit": "d64875a",
+  "jobs": 90,
+  "runs": 490,
+  "seeds": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109
+  ],
+  "wall_seconds": 75.3,
+  "python": "3.12.5",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "packages": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "ortools": "9.15.6755",
+    "scipy": "1.18.1",
+    "networkx": "3.7"
+  }
+}

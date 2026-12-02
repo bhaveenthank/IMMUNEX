@@ -1,0 +1,28 @@
+{
+  "finished": "2026-12-02 23:35:56",
+  "git_commit": "d64875a",
+  "jobs": 90,
+  "runs": 490,
+  "seeds": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109
+  ],
+  "wall_seconds": 75.3,
+  "python": "3.12.5",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "packages": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "ortools": "9.15.6755",
+    "scipy": "1.18.1",
+    "networkx": "3.7"
+  }
+}

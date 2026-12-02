@@ -1,0 +1,123 @@
+% IMMUNEX - NEXUS 2026 Round 2 technical report (draft)
+% Numbers come from report/generated/*.tex (scripts/report_tables.py). Do not type results by hand.
+% Before submitting: fill member names, live app link, double check the references marked VERIFY.
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,graphicx,amsmath,amssymb,xcolor,tikz,enumitem,caption}
+\usepackage[hidelinks]{hyperref}
+\usetikzlibrary{positioning,arrows.meta}
+\setlist{itemsep=1pt,topsep=2pt,leftmargin=12pt}
+\captionsetup{font=small,skip=3pt}
+\setlength{\parskip}{3pt}\setlength{\parindent}{0pt}
+\input{generated/numbers.tex}
+\newcommand{\sect}[1]{\vspace{4pt}\noindent{\large\bfseries\color{teal!70!black}#1}\par\vspace{2pt}}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries IMMUNEX}\\[2pt]
+{\large Immune-inspired inventory investigation, reconciliation and inspection planning}\\[2pt]
+Team Errorists \quad|\quad NEXUS 2026 Ideathon, Round 2 \quad|\quad Prototype: \url{https://REPLACE-WITH-LIVE-LINK.streamlit.app}
+\end{center}
+
+\sect{01 \; Problem and validation}
+A warehouse can hold enough stock for an order and still fail to pick it, because the WMS has it in the wrong \emph{location}. If 20 of 60 units leave bin A12 for B08 and the transfer is never confirmed, both bins are wrong while the total (80) is still right, so total-stock reports never notice. The pick of 50 from A12 fails, a picker searches nearby shelves, and the order waits. Affected people: pickers (failed picks, searching), inventory controllers (where to count with little time), supervisors (approving corrections safely) and customers (late orders). Root causes we model: unconfirmed or partial transfers, wrong-bin putaway, misplaced returns, duplicate or missed receipt postings, unrecorded loss and delayed synchronisation. Record inaccuracy is well documented in retail and distribution centres \cite{dehoratius2008,barratt2018,raman2001}, and count prioritisation is an active research topic \cite{dehoratius2023}, so plain risk-ranked cycle counting is not new. Our angle is the unit of decision: a set of checks that tests an explanation, not a single record.
+
+\textbf{New evidence since Round 1.} (i) We profiled a public industrial WMS dataset \cite{assis2024}: 2{,}292 real locations (levels 3--4 need a forklift), 122{,}370 order lines over Jan--Oct 2023, 208 references and about 2.5k reference/size SKUs. While doing this we found its storage files hold \emph{reference;size} per slot, not \emph{reference;quantity} as its README says, which we handle and disclose. (ii) We built and ran a full benchmark (\nRuns{} runs, held-out seeds). (iii) The prototype's graph retrieval finds the source and destination of an unconfirmed transfer from raw events (automated test). (iv) A small physical shelf protocol is ready (8 cases), results to be added once run. % TODO add shelf results / interviews if we get them, only real ones
+
+\sect{02 \; Solution and architecture}
+\begin{center}
+\begin{tikzpicture}[node distance=3mm and 4mm, every node/.style={draw,rounded corners,fill=teal!6,font=\scriptsize,align=center,minimum height=7mm}, >={Stealth[length=1.6mm]}]
+\node (ev) {WMS events\\CSV / simulator};
+\node[right=of ev] (st) {validated\\event store};
+\node[right=of st] (kg) {temporal\\knowledge graph};
+\node[right=of kg] (rk) {danger/safe\\risk model};
+\node[right=of rk] (hy) {incidents +\\hypotheses};
+\node[right=of hy] (gi) {\textbf{GIRA}\\CP-SAT};
+\node[below=of gi] (in) {counts / ledger\\review};
+\node[left=of in] (rp) {replanning};
+\node[left=of rp] (rc) {reconciliation\\versions, roles};
+\node[left=of rc] (wms) {mock WMS\\(SQLite)};
+\node[left=of wms] (mem) {adaptive\\memory (refit)};
+\draw[->] (ev)--(st); \draw[->] (st)--(kg); \draw[->] (kg)--(rk); \draw[->] (rk)--(hy); \draw[->] (hy)--(gi); \draw[->] (gi)--(in);
+\draw[->] (in)--(rp); \draw[->] (rp)--(gi); \draw[->] (in.south)--++(0,-0.25)-|(rc.south); \draw[->] (rc)--(wms); \draw[->] (wms)--(mem); \draw[->,dashed] (mem.north)--++(0,0.18)-|(rk.south);
+\end{tikzpicture}
+\end{center}
+\vspace{-3pt}
+\textbf{Risk.} For each SKU-bin record $v$ at time $t$: $r_v=\sigma(\beta_0+\beta_m M_v+\sum_k w_k D_k-\sum_j u_j S_j)$ with $w,u\ge 0$. Danger $D$: failed pick, overdue transfer (30\,min grace), duplicate receipt reference, scan where the WMS holds nothing. Safe $S$: a matching count whose stock version is unchanged, a confirmed movement. Each is a sum of $2^{-\Delta t/24h}$ terms over 7 days, capped at 1. Fit: L-BFGS-B, L2 ($\lambda{=}1$) towards the Round 1 prior, then daily refits towards the initial model. An alert opens on a failed pick or $r\ge0.6$; records with $0.2\le r<0.6$ form a watchlist that also gets hypotheses.
+
+\textbf{Hypotheses.} A bounded BFS (4 hops, same SKU, anchor bin and neighbours, events ingested by $t$) fills fixed templates: unconfirmed transfer, partial transfer, adjacent misplacement, duplicate posting, local mismatch and \textsc{unknown}. Each lists the checks that test it. $z_h=2(n_{sup}-n_{con})$, $q=\mathrm{softmax}(z)$, $p_h=r_i q_h$ (planning weights, not probabilities).
+
+\textbf{GIRA.} $\max\sum_i\sum_h p_h L_i y_h$ s.t. $\sum_v c_v x_v\le T$, $x_v\le a_v$, $y_h\le x_v\;\forall v\in Q_h$, $y_h\ge\sum_{v\in Q_h}x_v-|Q_h|+1$, with $L_i=1+\min(4,\text{open orders})$. A half-checked hypothesis earns nothing and a shared count is paid once. OR-Tools CP-SAT, weights scaled $\times1000$, 5\,s limit, lexicographic tie-break on minutes, warm start from the greedy plan. After every count the evidence updates (a count with no difference where one was expected contradicts the hypothesis) and the remaining minutes are replanned. Corrections need a supervisor, an unchanged stock version, a unique idempotency key and no fresh unconfirmed transfer. Equal and opposite differences become one atomic paired correction.
+
+\textbf{Why this stack, and where simpler is enough.} An SQLite ledger keeps history and makes corrections atomic. A NetworkX graph is enough at this scale (no graph DB). A constrained logistic model is interpretable and trains on a few thousand labels (a neural net would need far more and could not show signal contributions). CP-SAT is used only because checks are interdependent. For isolated single-record errors, independent risk ranking is enough, and when bundles rarely overlap a greedy bundle planner does as well as CP-SAT, which our results confirm. No LLM, GPU or paid API is used.
+
+\sect{03 \; Nature lens}
+The immune system does not attack everything unfamiliar. It reacts when \emph{danger} signals outweigh \emph{safe} context \cite{matzinger2002}, which inspired the Dendritic Cell Algorithm \cite{greensmith2005}. IMMUNEX maps: danger signals $\rightarrow$ failed picks, overdue transfers, duplicates, odd scans; tolerance $\rightarrow$ still-valid matching counts and confirmed movements; localised response $\rightarrow$ graph retrieval around the affected record; targeted, limited response $\rightarrow$ GIRA spending a fixed budget; memory $\rightarrow$ refitting from verified outcomes, with random exploration so it does not only learn from its own picks. Both parts are measurable: removing safe signals lowers resolved episodes per audit-hour from \abNFull{} to \abNNoSafe{} (normal) and \abSFull{} to \abSNoSafe{} (stress). In a scenario with many late-but-genuine confirmations it drops from \nlFull{} to \nlNoSafe{}. Removing feedback drops stress efficiency to \abSNoFeedback{}. \emph{Where the analogy stops:} immune cells keep no ledger, count nothing exactly and solve no budget problem. Our signals are hand-defined features, the "response" is a human count, and no correction happens without physical evidence and approval.
+
+\sect{04 \; Prototype and testing}
+\textbf{Built and working:} CSV import with validation (schema, unknown bins/SKUs, bad quantities, duplicate ids, flagged semantic duplicates), event-driven warehouse simulator with private physical truth, temporal KG, risk model with explanations and what-if, hypothesis engine, GIRA with live comparison against greedy and risk ranking, an inspection console (simulated or typed blind counts, inaccessible-bin reporting, replanning), reconciliation with roles, version and duplicate protection, a fault-injection lab and an evaluation page. Nine pages in Streamlit, one isolated demo warehouse per browser session, no login (demo roles only, no production authentication). How to run: open the link above, or \texttt{pip install -r requirements.txt \&\& streamlit run app.py}. The test suite (\texttt{pytest}) covers budget and accessibility, partial-bundle reward, shared counts, CP-SAT vs brute force on 150 random cases, time visibility, stale and duplicate corrections, atomic pairs and an end-to-end hidden transfer.
+
+\textbf{Method.} Synthetic warehouse from Round 1 (4 zones, 200 bins, 400 SKUs, 600 records, about \attemptedTx{} attempted transactions in 30 days), plus a semi-synthetic version with the footwear layout, SKUs, demand mix and hourly profile. \emph{Normal}: 2\% faults. \emph{Stress}: 5\% faults, $2\times$ picks on days 15--19, 20\% of transfer evidence withheld, 10\% of bins blocked during the peak, and feed gaps. Every policy gets 45\,min/day, the same count costs, the same reconciliation engine, and replays the \emph{same} schedule (paired). Physical truth is visible only to the count service and evaluator. Adaptive policies use 40\,min plus 5\,min random exploration. The model was trained on dev seeds 0--9, and test seeds are 100--109 (\nSeeds{} per cell, commit \texttt{\gitCommit}). KPIs: (1) location inaccuracy over a fixed tracked set including empty destinations; (2) verified fault episodes resolved per audit-hour, where overlapping faults are merged so one fix is never counted twice; (3) median fault-to-reconciliation hours, with unresolved episodes reported because they are censored; (4) share of counts that found a correct record and shared no hypothesis with a discrepancy.
+
+\begin{table}[h]\centering\scriptsize
+\input{generated/table_main.tex}
+\caption{Synthetic benchmark, mean $\pm$ sd over seeds. Random baseline in \texttt{results/summary.csv}. Paired 95\% bootstrap CIs in \texttt{results/paired\_comparisons.csv}.}
+\end{table}
+\vspace{-6pt}
+\begin{figure}[h]\centering
+\includegraphics[width=0.66\linewidth]{figures/fig_daily_iri.pdf}\hfill
+\includegraphics[width=0.33\linewidth]{figures/fig_ablation.pdf}
+\caption{Left: end-of-day location inaccuracy, mean over test seeds (\texttt{results/daily.csv}). Right: ablations, resolved episodes per audit-hour with 95\% bootstrap CIs.}
+\end{figure}
+\vspace{-6pt}
+\textbf{Results.} \emph{Normal:} against independent risk ranking (same model), GIRA resolves \relNEffRisk\% more episodes per audit-hour (\baseNEffRisk{}$\rightarrow$\giraNEff), cuts inaccuracy by \relNIriRisk\% (\baseNIriRisk$\rightarrow$\giraNIri\%) and unnecessary checks by \relNUnnRisk\%. All paired CIs exclude zero. Against round-robin, inaccuracy falls \relNIriRR\% and median resolution time \relNTimeRR\%. \emph{Stress:} efficiency is \relSEffRisk\% higher than risk ranking, but inaccuracy is not significantly different (\baseSIriRisk{} vs \giraSIri\%) and the median time to resolve is \emph{worse} (\baseSTimeRisk{} vs \giraSTime{}\,h): GIRA closes more multi-record episodes but spends minutes on bundles while some quick single fixes wait. \emph{Footwear:} the same pattern holds (normal efficiency +\relFNEffRisk\%), but under stress risk ranking reaches lower inaccuracy than GIRA. \emph{GIRA vs greedy bundles:} no significant difference on any KPI. On the same planning instances GIRA was better in \planBeatN\% (normal) and \planBeatS\% (stress) of cases, by only \planGainGreedyN\% / \planGainGreedyS\% in value, while both beat risk ranking by \planGainRiskN\% / \planGainRiskS\% in investigation value. So most of the gain comes from graph-built bundles. Removing the graph lowers efficiency to \abNNoGraph{} (normal) / \abSNoGraph{} (stress). Replanning barely matters here (\abNNoReplan{} / \abSNoReplan{}). Top-3 hypothesis recall: \recallN\% / \recallS\%. CP-SAT: mean \solverMeanMs\,ms, max \solverMaxS\,s, \solverOptPct\% proven optimal, no fallbacks. On larger random instances it proves optimality at 2{,}000 candidate checks in \scaTwoK\,s. Safety: \incorrectAdj{} incorrect and \unauthAdj{} unauthorised adjustments in all \nRuns{} runs.
+
+\begin{table}[h]\centering\scriptsize
+\input{generated/table_footwear.tex}
+\caption{Semi-synthetic benchmark on the footwear warehouse layout and demand (152 of 200 bins reachable by hand).}
+\end{table}
+\vspace{-6pt}
+\textbf{Limitations.} All numbers are from simulation (synthetic or semi-synthetic). Fault prevalence, count costs and signal probabilities are assumptions. The paired replay does not let corrections change later order allocation. Audit sessions are instantaneous in sim time, so stale approvals only appear in tests and the app. Faults at forklift-only locations stay unresolved for everyone. With 10 seeds the CIs are wide. No live WMS integration.
+
+\sect{05 \; Feasibility and impact}
+\begin{table}[h]\centering\scriptsize
+\begin{tabular}{lllll}\toprule
+KPI & Round 1 anchor (assumed) & Round 1 target & Measured round-robin & Measured GIRA (synthetic normal)\\\midrule
+Location inaccuracy & 8\% & 6\% & \baseNIriRR\% & \giraNIri\%\\
+Resolved per audit-hour & 5 & 6 & \baseNEffRR & \giraNEff\\
+Median time to resolution & 20 min & 15 min & \baseNTimeRR\,h & \giraNTime\,h\\
+Unnecessary checks & 40\% & 32\% & \baseNUnnRR\% & \giraNUnn\%\\\bottomrule
+\end{tabular}
+\caption{The Round 1 anchors were planning assumptions. With one audit a day, resolution takes hours, not minutes. Simulation only, not measured warehouse savings.}
+\end{table}
+\vspace{-6pt}
+\textbf{Five-model snapshot.}\\[1pt]
+\begin{tabular}{@{}p{0.14\linewidth}p{0.83\linewidth}@{}}\toprule
+\textbf{Technical} & Python, SQLite ledger, NetworkX, constrained logistic model, OR-Tools. Runs on a laptop CPU. CSV in, adapters for a live WMS later.\\
+\textbf{Operational} & Controller sets the daily budget, workers do blind counts on a phone, supervisor approves. Blocked/unsafe bins are never planned. Fits into existing cycle-count time.\\
+\textbf{Financial} & Open-source, existing phones, free hosting for the prototype. Round 1 estimate LKR 7{,}000 (labels, shelf, optional hosting, contingency). Real costs need a pilot.\\
+\textbf{Business} & Retrofit layer for warehouses on legacy WMSs or Excel that cannot buy scanning robots: distributors, 3PLs, spare-parts stores. Pilot first, then a site licence.\\
+\textbf{Risk \& sustainability} & No worker tracking or ranking, minimal data, every correction is evidenced, versioned and logged. Can cut wasted searches and counts (SDG 9, 12). No measured energy or waste claims.\\\bottomrule
+\end{tabular}
+
+A real rollout needs consented data, a validated WMS adapter, real authentication, warehouse-specific count costs and safety rules, staff training and a limited pilot.
+
+\sect{06 \; Disclosures}
+\textbf{Data:} footwear warehouse dataset \cite{assis2024} (CC BY 4.0, subset and derived fields, operator/customer columns dropped, checksums in repo). IMMUNEX synthetic benchmark (ours). Every discrepancy is simulated. \textbf{Software:} Python, NumPy, pandas, SciPy, NetworkX, OR-Tools, Pydantic, PyYAML, Streamlit, Plotly, Matplotlib, qrcode, pytest, SQLite, GitHub, Overleaf (versions in \texttt{THIRD\_PARTY\_NOTICES.md}). \textbf{AI use:} ChatGPT for planning, literature and dataset search; an AI coding assistant for parts of the code, tests and documentation (log in \texttt{AI\_USAGE.md}). The team reviewed, tested and can explain all of it. All results come from the documented scripts. \textbf{Members:} NAME (role), NAME (role), NAME (role). % fill from CONTRIBUTIONS.md
+\textbf{Privacy:} IMMUNEX scores records and locations, never people. No facial recognition, tracking or worker scores. Corrections need verified counts, version checks and approval. Production would need access control, consented data and retention rules.
+
+\small
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}
+\bibitem{assis2024} R.~Furlan de Assis. Order Picking Dataset from a Warehouse of a Footwear Manufacturing Company. Mendeley Data, V1, 2024. doi:10.17632/pf2w725pw3.1.
+\bibitem{dehoratius2008} N.~DeHoratius, A.~Raman. Inventory record inaccuracy: an empirical analysis. \emph{Management Science} 54(4):627--641, 2008.
+\bibitem{barratt2018} M.~Barratt, T.~J.~Kull, A.~C.~Sodero. Inventory record inaccuracy dynamics and the role of employees within multi-channel distribution center inventory systems. \emph{Journal of Operations Management} 63:6--24, 2018.
+\bibitem{raman2001} A.~Raman, N.~DeHoratius, Z.~Ton. Execution: the missing link in retail operations. \emph{California Management Review} 43(3):136--152, 2001.
+\bibitem{dehoratius2023} N.~DeHoratius, A.~Holzapfel, H.~Kuhn, A.~J.~Mersereau, M.~Sternbeck. Evaluating count prioritization procedures for improving inventory accuracy in retail stores. \emph{M\&SOM} 25(1), 2023. % VERIFY volume/pages
+\bibitem{matzinger2002} P.~Matzinger. The danger model: a renewed sense of self. \emph{Science} 296(5566):301--305, 2002.
+\bibitem{greensmith2005} J.~Greensmith, U.~Aickelin, S.~Cayzer. Introducing dendritic cells as a novel immune-inspired algorithm for anomaly detection. \emph{ICARIS 2005}, LNCS 3627:153--167.
+\bibitem{esser2021} S.~Esser, D.~Fahland. Multi-dimensional event data in graph databases. \emph{Journal on Data Semantics} 10:109--141, 2021.
+\bibitem{ortools} L.~Perron, F.~Didier. CP-SAT, Google OR-Tools v9.15. \url{https://developers.google.com/optimization}.
+\bibitem{epcis} GS1. EPCIS and CBV 2.0 standard (event model reference only, no compliance claimed). 2022.
+\end{thebibliography}
+\end{document}

@@ -1,6 +1,6 @@
 # Demo video script (target 4:50, hard limit 5:00)
 
-Record the real app (OBS or the OS screen recorder, 1920x1080, 30 fps, MP4). No fake screens, no sped-up solver. Rehearse twice with the same steps. Numbers below come from `results/` at commit f3fa02d. If you rerun the benchmark, update them from `report/generated/numbers.tex`.
+Record the real app (OBS or the OS screen recorder, 1920x1080, 30 fps, MP4). No fake screens, no sped-up solver. Rehearse twice with the same steps. Numbers below come from `results/` at commit d64875a. If you rerun the benchmark, update them from `report/generated/numbers.tex`.
 
 | Time | Screen | Say (roughly, in your own words) |
 |---|---|---|
