@@ -9,7 +9,10 @@
 
 CP-SAT needs integers, so values are multiplied by `scale` (default 1000) and rounded. Ties are
 broken in a second solve: keep the best value, minimise minutes. Both stages share the time limit.
-If CP-SAT returns nothing usable we fall back to the greedy bundle planner and say so.
+CP-SAT is warm started with the greedy plan, and if it ever hands back something worse than
+greedy (only possible on big instances that hit the time limit) we keep the greedy plan and
+report the status as FEASIBLE_GREEDY_KEPT. If CP-SAT returns nothing usable we fall back to
+greedy and say so.
 """
 from __future__ import annotations
 
@@ -52,9 +55,18 @@ def solve(checks: dict, hyps: list, budget: int, time_limit: float = 5.0, scale:
         w[h.hyp_id] = max(1, int(round(h.value * scale)))
     obj = sum(w[k] * y[k] for k in y)
     m.Maximize(obj)
+    warm = greedy.solve(checks, hyps, budget)
+    warm_sel = set(warm.selected)
+    warm_cov = set(warm.covered)
+    for v in vids:
+        m.AddHint(x[v], 1 if v in warm_sel else 0)
+    for k, yh in y.items():
+        m.AddHint(yh, 1 if k in warm_cov else 0)
+    # small instances (all the ones the simulator produces) stay single threaded and deterministic
+    workers = 1 if len(vids) <= 300 else 8
 
     solver = cp_model.CpSolver()
-    solver.parameters.num_workers = 1          # deterministic + lets us run many sims in parallel
+    solver.parameters.num_workers = workers
     solver.parameters.random_seed = 0
     solver.parameters.max_time_in_seconds = max(0.05, time_limit * (0.8 if tie_break else 1.0))
     st = solver.Solve(m)
@@ -72,10 +84,11 @@ def solve(checks: dict, hyps: list, budget: int, time_limit: float = 5.0, scale:
         if left > 0.02:
             m.Add(obj >= best)
             m.Minimize(cost_expr)
+            m.ClearHints()
             for v in vids:
                 m.AddHint(x[v], 1 if v in sel else 0)
             s2 = cp_model.CpSolver()
-            s2.parameters.num_workers = 1
+            s2.parameters.num_workers = workers
             s2.parameters.random_seed = 0
             s2.parameters.max_time_in_seconds = left
             st2 = s2.Solve(m)
@@ -85,5 +98,8 @@ def solve(checks: dict, hyps: list, budget: int, time_limit: float = 5.0, scale:
     cov = covered_by(sel, items, checks)
     need = {c for h in items if h.hyp_id in cov for c in h.checks} | {v for v in vids if checks[v].done}
     sel = sel & need
+    if plan_value(sel, items, checks) + 1e-9 < warm.objective:
+        return PlanResult(warm.selected, warm.covered, warm.objective, warm.cost, "FEASIBLE_GREEDY_KEPT",
+                          time.perf_counter() - t0, "gira", budget, scale)
     return PlanResult(sorted(sel), cov, plan_value(sel, items, checks), plan_cost(sel, checks), status,
                       time.perf_counter() - t0, "gira", budget, scale)
