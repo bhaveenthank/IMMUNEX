@@ -74,6 +74,7 @@ class ScheduleBuilder:
         st = cfg["stress"]
         self.stress = bool(st["enabled"])
         self.missing_frac = float(st["missing_evidence_frac"]) if self.stress else 0.0
+        self.frozen = set(cfg.get("frozen_skus", []))     # demo only: keep these out of background ops
         self.mean_order = float((profile.order_qty_values * profile.order_qty_probs).sum())
         self.reorder_point = max(8.0, self.mean_order * 6)
 
@@ -240,7 +241,7 @@ class ScheduleBuilder:
         n = len(self.rec_list)
         for _ in range(40):
             rec = self.rec_list[int(self.rng.integers(n))]
-            if self.phys[rec] >= 2 and self.nom[rec] >= 2:
+            if self.phys[rec] >= 2 and self.nom[rec] >= 2 and rec[0] not in self.frozen:
                 src = rec
                 break
         fault = self.inj.draw("transfer")
@@ -300,6 +301,8 @@ class ScheduleBuilder:
         self.stats["attempted"] += 1
         if self.recent_skus:
             s = self.recent_skus[int(self.rng.integers(len(self.recent_skus)))]
+            if s in self.frozen:
+                s = self.recent_skus[0]
         else:
             s = self.p.skus[int(self.rng.choice(len(self.p.skus), p=self.p.demand))]
         existing = sorted(b for b in self.sku_bins[s] if self.nom[(s, b)] > 0)
@@ -330,7 +333,7 @@ class ScheduleBuilder:
     def _do_scan_ok(self, t):
         for _ in range(20):
             rec = self.rec_list[int(self.rng.integers(len(self.rec_list)))]
-            if self.phys[rec] > 0:
+            if self.phys[rec] > 0 and rec[0] not in self.frozen:
                 self._emit(T.SCAN, rec[0], t, bin=rec[1], status="ROUTINE")
                 return
 
@@ -339,7 +342,7 @@ class ScheduleBuilder:
         for _ in range(20):
             s = self.p.skus[int(self.rng.integers(len(self.p.skus)))]
             b = bins[int(self.rng.integers(len(bins)))]
-            if self.phys[(s, b)] == 0 and self.nom[(s, b)] == 0:
+            if self.phys[(s, b)] == 0 and self.nom[(s, b)] == 0 and s not in self.frozen:
                 self._emit(T.SCAN, s, t, bin=b, status="ROUTINE")
                 self.stats["scan_errors"] += 1
                 return
