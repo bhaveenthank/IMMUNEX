@@ -49,7 +49,7 @@ def test_movement_invalidates_previous_safe_count(engine):
 
 
 def test_fit_keeps_signs_and_learns():
-    rng = np.random.default_rng(0)
+
     X = np.zeros((600, 7))
     X[:200, 0] = 1                      # failed picks -> mostly wrong
     X[200:300, 4] = 1                   # verified counts -> right
@@ -62,4 +62,3 @@ def test_fit_keeps_signs_and_learns():
     assert m.score(X[0]) > 0.6 and m.score(X[250]) < m.score(X[400])
     d = RiskModel.from_prior(danger_only=True).fit(X, y)
     assert d.params()["verified_count"] == 0.0
-    del rng

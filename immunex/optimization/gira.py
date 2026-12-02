@@ -8,7 +8,9 @@
          x, y binary
 
 CP-SAT needs integers, so values are multiplied by `scale` (default 1000) and rounded. Ties are
-broken in a second solve: keep the best value, minimise minutes. Both stages share the time limit.
+broken in a second solve: keep the best value, minimise minutes. Both CP-SAT stages share the time
+limit (the greedy warm start runs before and is not counted in it, it takes milliseconds on the
+instances the simulator produces and ~8 s at 4000 candidate checks).
 CP-SAT is warm started with the greedy plan, and if it ever hands back something worse than
 greedy (only possible on big instances that hit the time limit) we keep the greedy plan and
 report the status as FEASIBLE_GREEDY_KEPT. If CP-SAT returns nothing usable we fall back to

@@ -8,7 +8,6 @@ import json
 import sys
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -41,7 +40,6 @@ def main():
                   & (p.baseline.isin(["risk_rank", "greedy_bundle", "round_robin"]))]
     print(main_rows[["experiment", "dataset_id", "scenario", "metric", "baseline", "baseline_mean", "target_mean",
                      "relative_improvement_pct", "ci95_low", "ci95_high", "ci_excludes_zero"]].round(3).to_string(index=False))
-    del np
 
 
 if __name__ == "__main__":

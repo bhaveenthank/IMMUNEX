@@ -1,5 +1,4 @@
 import json
-from pathlib import Path
 
 import pandas as pd
 import plotly.express as px
@@ -87,4 +86,3 @@ if f_bins and f_skus and f_inv:
             st.rerun()
     except ValueError as exc:
         st.error(str(exc))
-del Path

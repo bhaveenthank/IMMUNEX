@@ -57,7 +57,7 @@ def test_session_counts_and_replans(engine):
 
 
 def test_contradiction_drops_hypothesis(engine):
-    hyps = _setup_hidden_transfer(engine)
+    _setup_hidden_transfer(engine)
     # undo the physical move so the source count matches -> transfer story is contradicted
     engine.truth.apply(("P001", "A12"), 20)
     engine.truth.apply(("P001", "B08"), -20)
@@ -65,7 +65,6 @@ def test_contradiction_drops_hypothesis(engine):
     s.execute("COUNT:P001:A12")
     tr = [h for h in s.hyps if h.kind == H.UNCONFIRMED][0]
     assert tr.status == "CONTRADICTED" and tr.value == 0.0
-    del hyps
 
 
 def test_inaccessible_bin_triggers_replan(engine):

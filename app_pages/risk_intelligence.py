@@ -1,4 +1,3 @@
-import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
@@ -61,4 +60,3 @@ if m.history:
     st.subheader("Model refits (adaptive memory)")
     h = pd.DataFrame([{"version": r["version"], "samples": r["n_train"], "positives": r["n_pos"], **r["params"]} for r in m.history])
     st.dataframe(h, width="stretch", hide_index=True)
-del np

@@ -1,0 +1,35 @@
+dataset_id: footwear_warehouse_v1
+title: Order Picking Dataset from a Warehouse of a Footwear Manufacturing Company
+source: https://data.mendeley.com/datasets/pf2w725pw3/1
+doi: 10.17632/pf2w725pw3.1
+version: 1
+published: 2024-12-24
+license: CC-BY-4.0
+download_date: 2026-12-02
+download_method: scripts/download_data.py (Mendeley public API), sha256 checked
+data_origin: industrial WMS extracts, anonymised and partly randomised by the authors
+files_used:   # full sha256 of the exact files we used
+  Storage_Location.csv: 2895d9da16b4d63e85a17bfe050cc77b72d5654298072d6fa3b1732b1c1d6cc3
+  Customer_Order.csv: e28ae8ac9b368b9496b153fafb5af685bd94ba1530ffcb308dfcd5403601f325
+  Random_Storage.csv: c9c2eb25ff24f3fdc7f47c02cb44de7702c0416b2a309b754a939c4ae100a0b0
+  Product.csv: 416527e5260c17003177e1389fd48042d9790be9ef9cabe4c6c07e583e01eb2f
+  Picking_Wave.csv: 4065a8a94f68c402ef4543245373ac91f6835ecdf34a1e4674cb6981b394b88c
+  README.txt: 123b25c62bcfab3e4506ae77ba391915f5ed5f236559e24435b17efb02077df9
+files_not_downloaded: [Full layout.dwg, Layout_Z*.pdf, Layout_Z*.svg, Order_Picking_dataset.ipynb, Link Colab.txt]
+transformations:
+  - aisles K, L, M, N -> 4 zones, first 50 locations per aisle (sorted by y, x, level) -> 200 bins
+  - level digit of the location code used as level, levels 3-4 marked not accessible for manual counts
+  - adjacency from real x/y: same aisle face + level and <= 18 units apart, or stacked levels 1-2
+  - SKU = reference + US size, sizes normalised (105 -> 10.5)
+  - starting stock = number of Random_Storage slots holding that reference/size in the bin
+  - top 400 SKUs by order-line count kept
+  - demand weight = order lines per SKU (+1), order qty mix clipped to 1-12, hourly profile from creationDate
+  - operator and codCustomer columns dropped
+limitations:
+  - anonymised and randomised elements (authors)
+  - Random_Storage is a simulated storage configuration (authors)
+  - no inventory discrepancy labels exist in the dataset, every discrepancy in our runs is injected by our simulator
+  - the dataset README describes slots as reference;quantity but the values are sizes, we read them as reference;size
+how_to_cite: >
+  Furlan de Assis, R. (2024). Order Picking Dataset from a Warehouse of a Footwear Manufacturing Company.
+  Mendeley Data, V1. doi:10.17632/pf2w725pw3.1

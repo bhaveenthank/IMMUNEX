@@ -38,3 +38,21 @@ def test_event_rules():
     assert len(rejected) == 5
     assert any("duplicate event_id" in r["reason"] for r in rejected)
     assert warnings and warnings[0]["type"] == "semantic_duplicate" and set(warnings[0]["event_ids"]) == {"E1", "E4"}
+
+
+def test_example_import_builds_a_world():
+    from pathlib import Path
+
+    from immunex.demo.world import DemoWorld
+    from immunex.ingestion.csv_loader import load_events, profile_from_tables
+
+    d = Path(__file__).resolve().parent.parent / "data" / "fixtures" / "example_import"
+    bdf, sdf = read_table(d / "bins.csv", "bins"), read_table(d / "skus.csv", "skus")
+    ok, bad = validate_inventory(read_table(d / "inventory.csv", "inventory"), set(bdf.bin_id), set(sdf.sku_id))
+    events, rej, warn = load_events(read_table(d / "events.csv", "events"), set(bdf.bin_id), set(sdf.sku_id))
+    assert not bad and not rej and len(events) == 6
+    assert warn and warn[0]["ref"] == "GRN-1"
+    w = DemoWorld.from_import(profile_from_tables(bdf, sdf, ok), events)
+    assert w.manual_only
+    assert ("P001", "A12") in w.eng.incidents.open      # the short pick opened an incident
+    assert w.eng.wms.get(("P001", "A12")) == 20           # 60 - 40 picked
