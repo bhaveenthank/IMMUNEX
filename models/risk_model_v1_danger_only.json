@@ -1,0 +1,26 @@
+{
+  "version": "v1-danger-only-dev-seeds-0-9",
+  "n_train": 3809,
+  "n_pos": 267,
+  "danger_only": true,
+  "fitted_at": 1796233460.685388,
+  "params": {
+    "intercept": -2.596885168571158,
+    "missing_data": 0.5,
+    "failed_pick": 3.9455438441312065,
+    "overdue_transfer": 3.041198653384684,
+    "duplicate_event": 2.877725388854567,
+    "incompatible_scan": 1.5,
+    "verified_count": 0.0,
+    "completed_movement": 0.0
+  },
+  "features": [
+    "failed_pick",
+    "overdue_transfer",
+    "duplicate_event",
+    "incompatible_scan",
+    "verified_count",
+    "completed_movement",
+    "missing_data"
+  ]
+}

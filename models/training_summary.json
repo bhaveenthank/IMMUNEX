@@ -1,0 +1,45 @@
+{
+  "n_samples": 3809,
+  "n_positive": 267,
+  "positive_rate": 0.07009713835652402,
+  "nonzero_feature_counts": {
+    "failed_pick": 8,
+    "overdue_transfer": 25,
+    "duplicate_event": 15,
+    "incompatible_scan": 0,
+    "verified_count": 125,
+    "completed_movement": 2029
+  },
+  "full_model": {
+    "intercept": -2.5808408295202434,
+    "missing_data": 0.5,
+    "failed_pick": 3.9383061276604576,
+    "overdue_transfer": 3.037423169141416,
+    "duplicate_event": 2.873301866357248,
+    "incompatible_scan": 1.5,
+    "verified_count": 2.9945142065671306,
+    "completed_movement": 0.0
+  },
+  "danger_only_model": {
+    "intercept": -2.596885168571158,
+    "missing_data": 0.5,
+    "failed_pick": 3.9455438441312065,
+    "overdue_transfer": 3.041198653384684,
+    "duplicate_event": 2.877725388854567,
+    "incompatible_scan": 1.5,
+    "verified_count": 0.0,
+    "completed_movement": 0.0
+  },
+  "dev_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ]
+}
