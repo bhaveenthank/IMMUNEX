@@ -1,0 +1,11 @@
+# Expert prior for the risk model = the illustrative weights from Round 1.
+# The initial model is fit on dev-seed random audits with L2 pull towards these.
+prior:
+  intercept: -3.5
+  missing_data: 0.5
+  failed_pick: 2.4
+  overdue_transfer: 1.6
+  duplicate_event: 1.2
+  incompatible_scan: 1.5
+  verified_count: 2.2
+  completed_movement: 1.4

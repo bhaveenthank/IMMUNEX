@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+*.sqlite
+*.db
+data/raw/
+.streamlit/secrets.toml
+report/*.aux
+report/*.log
+report/*.out
+report/*.synctex.gz

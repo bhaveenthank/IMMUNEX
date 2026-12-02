@@ -1,0 +1,3 @@
+scenario: high_fault
+faults:
+  rate: 0.05

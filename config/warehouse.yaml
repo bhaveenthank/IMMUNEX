@@ -1,0 +1,72 @@
+# Base IMMUNEX config. Most numbers here are DESIGN ASSUMPTIONS carried over from our
+# Round 1 proposal, not facts measured in a real warehouse. Keep that in mind when quoting them.
+
+profile: synthetic          # synthetic | footwear
+scenario: normal
+
+warehouse:                  # used by the synthetic profile only
+  zones: [A, B, C, D]
+  aisles_per_zone: 5
+  columns_per_aisle: 5
+  levels: 2                 # 4 x 5 x 5 x 2 = 200 bins
+  n_skus: 400
+  n_records: 600            # initially occupied sku-bin pairs
+  max_skus_per_bin: 4
+  initial_qty: [20, 120]
+  receipt_qty: [20, 80]
+  return_qty: [1, 3]
+  demand_zipf: 0.8
+
+simulation:
+  days: 30
+  ops_per_day: {pick: 190, receipt: 45, transfer: 65, return: 30}   # ~330/day -> ~10k attempted
+  shift_hours: [6, 22]
+  order_lead_minutes: [30, 240]
+  confirm_delay_minutes: [2, 25]
+  ingest_delay_minutes: [0, 2]
+
+faults:
+  rate: 0.02                # share of eligible receipts / transfers / returns that get a fault
+  pick_factor: 0.25         # picks get rate * pick_factor (unrecorded loss)
+  receipt_mix: {WRONG_BIN_PUTAWAY: 0.45, DUPLICATE_POSTING: 0.35, MISSED_RECEIPT_POSTING: 0.20}
+  transfer_mix: {UNCONFIRMED_TRANSFER: 0.50, PARTIAL_TRANSFER: 0.25, DELAYED_CONFIRMATION: 0.25}
+  delayed_confirm_minutes: [45, 240]
+  loss_qty: [1, 4]
+
+scans:
+  ok_per_day: 30            # routine scans at the true location
+  error_per_day: 1.5        # mis-scans that look like stock in the wrong place
+  hidden_transfer_dest_prob: 0.6
+  wrong_bin_prob: 0.5
+  return_prob: 0.3
+  putaway_prob: 0.3
+
+stress:
+  enabled: false
+  peak_days: [14, 18]       # 0-indexed, so simulated days 15-19
+  peak_multiplier: 2.0
+  missing_evidence_frac: 0.0
+  blocked_frac: 0.0
+  feed_gap_prob: 0.0
+
+audit:
+  hour: 16                  # one audit session per day at 16:00
+  budget_minutes: 45
+  exploration_minutes: 5
+  review_cost_minutes: 2
+  count_cost_base: 3        # level 1 = 3 min, level 2 = 4 min
+  sync_hold_minutes: 360    # dont correct a record that has a fresh pending transfer
+
+risk:
+  lookback_days: 7
+  max_hops: 4
+  half_life_hours: 24
+  grace_minutes: 30
+  open_threshold: 0.6       # alert threshold (Round 1)
+  watch_floor: 0.2          # watchlist floor for hypothesis generation (our choice)
+  l2_lambda: 1.0
+  max_incidents_planned: 80
+
+gira:
+  time_limit_s: 5.0
+  weight_scale: 1000

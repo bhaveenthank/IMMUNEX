@@ -1,0 +1,6 @@
+# Nature lens check: lots of late (but genuine) transfer confirmations. A danger-only model
+# keeps chasing them, the danger+safe model should calm down once evidence reassures it.
+scenario: nature_lens
+faults:
+  rate: 0.03
+  transfer_mix: {UNCONFIRMED_TRANSFER: 0.30, PARTIAL_TRANSFER: 0.10, DELAYED_CONFIRMATION: 0.60}

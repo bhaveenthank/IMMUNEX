@@ -1,0 +1,5 @@
+# semi-synthetic profile built from the public footwear warehouse dataset
+profile: footwear
+warehouse:
+  receipt_qty: [4, 12]
+  return_qty: [1, 1]

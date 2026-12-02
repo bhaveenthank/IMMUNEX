@@ -1,0 +1,13 @@
+# Combined stress scenario. Frozen on 2026-12-02 before looking at any held-out results.
+# peak demand + 5% faults come from Round 1; the 20% missing evidence and 10% blocked
+# bins are our own stress assumptions.
+scenario: stress
+faults:
+  rate: 0.05
+stress:
+  enabled: true
+  peak_days: [14, 18]
+  peak_multiplier: 2.0
+  missing_evidence_frac: 0.20
+  blocked_frac: 0.10
+  feed_gap_prob: 0.30

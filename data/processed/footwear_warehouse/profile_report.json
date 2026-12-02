@@ -1,0 +1,39 @@
+{
+  "locations_total": 2292,
+  "locations_by_level": {
+    "1": 846,
+    "2": 846,
+    "3": 300,
+    "4": 300
+  },
+  "z_level_mismatches": 1,
+  "order_lines": 122370,
+  "order_date_range": [
+    "2023-01-05 07:42:00",
+    "2023-10-19 07:18:00"
+  ],
+  "order_skus": 2517,
+  "order_references": 208,
+  "slot_second_field_fractional_share": 0.255,
+  "slot_second_field_range": [
+    4.0,
+    16.0
+  ],
+  "selected_bins": 200,
+  "selected_accessible_bins": 152,
+  "adjacency_pairs": 212,
+  "selected_skus": 400,
+  "initial_records": 492,
+  "initial_units": 2924,
+  "order_qty_mean_clipped": 1.7863446923265507,
+  "dropped_columns": [
+    "operator",
+    "codCustomer"
+  ],
+  "notes": [
+    "storage slots are reference;size (README says reference;quantity) - qty = number of slots",
+    "Customer_Order sizes lose the decimal point (105 -> 10.5)",
+    "levels 3-4 marked inaccessible for manual counting",
+    "Random_Storage is a simulated storage configuration according to the dataset authors"
+  ]
+}
