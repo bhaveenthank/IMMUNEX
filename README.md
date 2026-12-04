@@ -23,6 +23,9 @@ python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 streamlit run app.py
 ```
+Then open http://localhost:8501 in the browser.
+
+About the look: all the styling lives in `app_pages/ui.py` (colours, cards, banner, risk tiles, feed, icons), so the pages only hold logic. Teal sidebar, coral for actions, and the warehouse risk map is one small square per bin, grey when calm going up to red at the alert threshold (0.6). Striped squares are high-level forklift bins.
 Quick tour: Simulation Lab -> inject hidden transfer (P001, A12 -> B08, 20) -> +4 hours twice -> Failed pick tab, send 50 from A12 -> Investigation Centre -> GIRA Planner -> start session -> count -> finish -> Reconciliation -> approve as supervisor. Use the sidebar to move around (a browser reload starts a fresh demo warehouse).
 
 ## Reproduce the results
