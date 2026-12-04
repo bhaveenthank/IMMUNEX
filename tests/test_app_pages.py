@@ -17,9 +17,11 @@ def world():
 
 @pytest.mark.parametrize("page", PAGES)
 def test_page_renders(page, world):
-    at = AppTest.from_file(str(ROOT / "app_pages" / f"{page}.py"), default_timeout=60)
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90)
     at.session_state["world"] = world
     at.run()
+    if page != "dashboard":
+        at.switch_page(f"app_pages/{page}.py").run()
     assert not at.exception, at.exception
 
 

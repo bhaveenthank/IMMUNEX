@@ -1,11 +1,17 @@
 """IMMUNEX web app entry point.   streamlit run app.py"""
 import streamlit as st
 
-st.set_page_config(page_title="IMMUNEX", page_icon=":material/shield:", layout="wide")
+st.set_page_config(page_title="IMMUNEX", page_icon="assets/mark.svg", layout="wide", initial_sidebar_state="expanded")
+
+from app_pages import ui  # noqa: E402
+from app_pages.common import world  # noqa: E402
+
+ui.setup()
+st.logo("assets/logo.svg", icon_image="assets/mark.svg", size="large")
 
 pages = {
     "Overview": [
-        st.Page("app_pages/dashboard.py", title="Control Centre", icon=":material/dashboard:", default=True),
+        st.Page("app_pages/dashboard.py", title="Control Centre", icon=":material/space_dashboard:", default=True),
         st.Page("app_pages/data_warehouse.py", title="Data & Warehouse", icon=":material/warehouse:"),
     ],
     "Intelligence": [
@@ -22,4 +28,6 @@ pages = {
         st.Page("app_pages/evaluation.py", title="Evaluation & Reports", icon=":material/query_stats:"),
     ],
 }
-st.navigation(pages).run()
+nav = st.navigation(pages)
+ui.sidebar(world())
+nav.run()

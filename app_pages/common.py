@@ -10,11 +10,12 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from immunex import types as T  # noqa: E402
+from app_pages import ui  # noqa: E402
+from immunex import types as T  # noqa: E402,F401
 from immunex.demo.world import DemoWorld  # noqa: E402
 
-TYPE_COLORS = {"record": "#0f766e", "event": "#64748b", "bin": "#a16207", "sku": "#7c3aed", "order": "#2563eb",
-               "observation": "#16a34a", "incident": "#dc2626", "hypothesis": "#ea580c"}
+TYPE_COLORS = {"record": ui.TEAL, "event": "#9aabb0", "bin": "#c98417", "sku": ui.VIOLET, "order": "#3b82c4",
+               "observation": ui.GREEN, "incident": ui.RED, "hypothesis": ui.CORAL}
 
 
 def world() -> DemoWorld:
@@ -31,16 +32,11 @@ def reset_world(dataset="synthetic"):
         st.session_state.pop(k, None)
 
 
-def header(title, subtitle=None):
+def page(title, subtitle, crumb):
+    """Standard page start: css (again, safe when a page runs alone in tests) + header. Returns the world."""
+    ui.setup()
     w = world()
-    c1, c2 = st.columns([3, 1])
-    c1.title(title)
-    if subtitle:
-        c1.caption(subtitle)
-    with c2:
-        st.metric("Warehouse clock", T.fmt_time(w.now))
-        src = "synthetic demo warehouse" if w.dataset == "synthetic" else ("footwear (semi-synthetic)" if w.dataset == "footwear" else "your CSV import")
-        st.caption(f"Data: {src}")
+    ui.header(title, subtitle, crumb, w)
     return w
 
 
