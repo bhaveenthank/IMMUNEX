@@ -16,21 +16,33 @@ with ui.card("pick"):
     opts = [("synthetic", "Synthetic demo warehouse", "4 zones · 200 bins · 400 SKUs, built from our Round 1 design", "teal"),
             ("footwear", "Footwear warehouse", "real layout, SKUs and demand from a public WMS dataset, simulated faults", "coral")]
     cols = st.columns([1, 1, 0.9], gap="medium")
+    pending_reset = None
     for col, (key, title, desc, tone) in zip(cols, opts):
         fg, bg = ui.TONES[tone]
         active = w.dataset == key
+        hdr_style = ' style="padding-right:34px"' if active else ""
+        card_html = (f'<div class="ix-cmp{" win" if active else ""}"><div class="nm"{hdr_style}><span style="color:{fg}">{ui.icon("box" if key == "synthetic" else "layers", 18, fg)}</span>'
+                     f'{ui.badge("in use", "green") if active else ""}</div><div class="vv" style="font-size:1.05rem">{ui.esc(title)}</div><div class="mm">{ui.esc(desc)}</div></div>')
         with col:
-            ui.html(f'<div class="ix-cmp{" win" if active else ""}"><div class="nm"><span style="color:{fg}">{ui.icon("box" if key == "synthetic" else "layers", 18, fg)}</span>'
-                    f'{ui.badge("in use", "green") if active else ""}</div><div class="vv" style="font-size:1.05rem">{ui.esc(title)}</div><div class="mm">{ui.esc(desc)}</div></div>')
-            if st.button("Load this one" if not active else "Reload", key=f"load_{key}", width="stretch", type="primary" if not active else "secondary"):
-                reset_world(key)
-                st.rerun()
+            if active:
+                with st.container(key=f"activecard-{key}"):
+                    ui.html(card_html)
+                    if st.button("", icon=":material/refresh:", key=f"reloadbtn-{key}"):
+                        pending_reset = key
+            else:
+                with st.container(key=f"pickcard-{key}"):
+                    ui.html(card_html)
+                    if st.button(f"Load {title}", key=f"pickbtn-{key}", width="stretch"):
+                        pending_reset = key
     with cols[2]:
-        zp = ROOT / "data" / "fixtures" / "example_import.zip"
-        ui.html(f'<div class="ix-cmp"><div class="nm"><span style="color:{ui.VIOLET}">{ui.icon("upload", 18, ui.VIOLET)}</span></div>'
-                f'<div class="vv" style="font-size:1.05rem">Your own CSVs</div><div class="mm">bins, SKUs, stock and events. Templates below, import at the bottom of the page.</div></div>')
-        st.download_button("Download CSV templates", data=zp.read_bytes() if zp.exists() else b"", file_name="immunex_example_import.zip",
-                           width="stretch", disabled=not zp.exists())
+        ui.html(f'<a href="#import-csvs" class="ix-cmp-link"><div class="ix-cmp"><div class="nm"><span style="color:{ui.VIOLET}">{ui.icon("upload", 18, ui.VIOLET)}</span></div>'
+                f'<div class="vv" style="font-size:1.05rem">Your own CSVs</div><div class="mm">bins, SKUs, stock and events. Templates below, import at the bottom of the page.</div></div></a>')
+
+    if pending_reset is not None:
+        _, spin_col, _ = st.columns([1.2, 1, 1.2])
+        with spin_col:
+            reset_world(pending_reset)
+        st.rerun()
 
 w = world()
 stats = w.schedule.stats
@@ -79,7 +91,14 @@ with b:
         st.plotly_chart(fig, width="stretch")
 
 with ui.card("import"):
-    ui.section("Import your own CSVs", "Checked row by row before anything is used. Bad rows are listed, possible duplicates are flagged, not dropped.", ico="upload")
+    ui.html('<div id="import-csvs"></div>')
+    h1, h2 = st.columns([3, 1.35], vertical_alignment="center")
+    with h1:
+        ui.section("Import your own CSVs", "Checked row by row before anything is used. Bad rows are listed, possible duplicates are flagged, not dropped.", ico="upload")
+    with h2:
+        zp = ROOT / "data" / "fixtures" / "example_import.zip"
+        st.download_button("Download CSV templates", data=zp.read_bytes() if zp.exists() else b"", file_name="immunex_example_import.zip",
+                           width="stretch", disabled=not zp.exists())
     st.warning("This is a public demo. Please don't upload confidential warehouse data here, run it on your own machine instead.")
     u = st.columns(4, gap="small")
     f_bins = u[0].file_uploader("bins.csv", type="csv")
