@@ -85,7 +85,11 @@ with b:
         fig = px.scatter(bins, x="x", y="y", color="zone", symbol="access", hover_name="bin", symbol_map={"by hand": "circle", "forklift only": "x"},
                          color_discrete_sequence=ui.SERIES)
         fig.update_traces(marker=dict(size=9, line=dict(width=0.5, color="white")))
-        ui.style_fig(fig, 330)
+        ui.style_fig(fig, 330 + max(0, (bins[["zone", "access"]].drop_duplicates().shape[0] - 4) // 3) * 22)
+        fig.update_layout(
+            margin=dict(l=8, r=8, t=12, b=16, autoexpand=True),
+            legend=dict(orientation="h", y=-0.06, yanchor="top", x=0, xanchor="left", title_text=""),
+        )
         fig.update_xaxes(visible=False)
         fig.update_yaxes(visible=False)
         st.plotly_chart(fig, width="stretch")

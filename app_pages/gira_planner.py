@@ -31,7 +31,12 @@ else:
         budget = c1.slider("Inspection budget (minutes)", 4, 60, default_b)
         checks = eng.make_checks(hyps)
         cand_bins = sorted({c.split(":")[2] for c in checks if c.startswith("COUNT:")})
-        block = c2.multiselect("Blocked right now (forklift, spill, safety)", cand_bins, default=sorted(b for b in cand_bins if b in eng.blocked_extra))
+        state_key = f"gira_blocked_{id(eng)}"
+        if state_key not in st.session_state:
+            st.session_state[state_key] = sorted(b for b in cand_bins if b in eng.blocked_extra)
+        else:
+            st.session_state[state_key] = [b for b in st.session_state[state_key] if b in cand_bins]
+        block = c2.multiselect("Blocked right now (forklift, spill, safety)", cand_bins, key=state_key)
         eng.blocked_extra = set(block) | {b for b in eng.blocked_extra if b not in cand_bins}
 
     checks = eng.make_checks(hyps)
