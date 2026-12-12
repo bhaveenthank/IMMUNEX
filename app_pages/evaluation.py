@@ -123,19 +123,24 @@ with c2:
         for f in ["runs.csv", "daily.csv", "paired_comparisons.csv", "summary.csv"]:
             if (R / f).exists():
                 st.download_button(f, (R / f).read_bytes(), file_name=f, width="stretch", icon=":material/download:")
-    with ui.card("live"):
+
+with ui.card("live"):
+    h1, h2 = st.columns([3.2, 1], vertical_alignment="center")
+    with h1:
         ui.section("Rerun a small experiment live", "Synthetic normal, seed 100, 10 days, risk ranking vs GIRA. Deterministic, a few seconds.", ico="flask")
-        if st.button("Run it", type="primary", width="stretch"):
-            from evaluation.benchmark import run_policy, scenario_config
-            from immunex.simulator.event_generator import build_schedule
-            from immunex.simulator.layout import load_profile
-            cfg = scenario_config("synthetic", "normal")
-            cfg["simulation"]["days"] = 10
-            prof = load_profile(cfg, 100)
-            sch = build_schedule(prof, cfg, 100)
-            out = []
-            with st.spinner("running..."):
-                for pol in ["risk_rank", "gira"]:
-                    r, _, _ = run_policy(prof, sch, cfg, pol, 100)
-                    out.append({"method": LABEL[pol], **{NAMES[k][0]: round(r[k], 3) for k in NAMES}, "resolved": r["resolved_episodes"]})
-            st.dataframe(pd.DataFrame(out), hide_index=True, width="stretch")
+    with h2:
+        run_live = st.button("Run it", type="primary", width="stretch")
+    if run_live:
+        from evaluation.benchmark import run_policy, scenario_config
+        from immunex.simulator.event_generator import build_schedule
+        from immunex.simulator.layout import load_profile
+        cfg = scenario_config("synthetic", "normal")
+        cfg["simulation"]["days"] = 10
+        prof = load_profile(cfg, 100)
+        sch = build_schedule(prof, cfg, 100)
+        out = []
+        with st.spinner("running..."):
+            for pol in ["risk_rank", "gira"]:
+                r, _, _ = run_policy(prof, sch, cfg, pol, 100)
+                out.append({"method": LABEL[pol], **{NAMES[k][0]: round(r[k], 3) for k in NAMES}, "resolved": r["resolved_episodes"]})
+        st.dataframe(pd.DataFrame(out), hide_index=True, width="stretch")
