@@ -15,7 +15,7 @@ No LLMs, no GPUs, no paid APIs. Runs on a laptop.
 
 ## Try it
 
-Live demo: **(add the Streamlit link after deploying, see `docs/DEPLOYMENT.md`)**
+Live demo: **https://immunex-nexus-comp-uope22.streamlit.app** (free hosting, if it's been idle for a while it shows a wake up button, takes about 30 s)
 
 Locally:
 ```

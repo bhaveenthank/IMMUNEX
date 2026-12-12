@@ -2,7 +2,7 @@
 Team Errorists
 
 ## Working prototype
-App: **https://REPLACE-WITH-LIVE-LINK.streamlit.app**
+App: **https://immunex-nexus-comp-uope22.streamlit.app**
 Access: no login needed. Each visitor gets their own demo warehouse, nothing is shared.
 
 ## Recommended walkthrough (about 3 minutes)
