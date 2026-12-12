@@ -28,8 +28,7 @@ ui.hero("Benchmark · held-out seeds", f"{man.get('runs', len(runs))} simulation
         [("flask", "Runs", man.get("runs", len(runs)), f"{len(man.get('seeds', []))} seeds per cell"),
          ("bars", "Methods compared", runs.policy.nunique(), "6 main + 4 ablations"),
          ("cpu", "Solver mean", f"{1000 * runs[runs.policy == 'gira'].solver_runtime_mean_s.mean():.1f} ms", "CP-SAT per plan"),
-         ("shield", "Wrong corrections", int(runs.incorrect_adjustments.sum()), "across every run")],
-        chips=[f'{ui.icon("file", 14, "#ffd3c2")} commit <span class="ix-mono">{ui.esc(man.get("git_commit", "?"))}</span>'])
+         ("shield", "Wrong corrections", int(runs.incorrect_adjustments.sum()), "across every run")])
 
 with ui.card("filters", "teal"):
     c1, c2, c3 = st.columns([1, 1.3, 1.4])
@@ -113,9 +112,20 @@ with c1:
         with ui.card("scale"):
             ui.section("Solver runtime vs problem size", "Random synthetic instances, 5 per size, 5 s limit", ico="cpu")
             sca = pd.read_csv(R / "scalability.csv")
-            fig = px.box(sca, x="n_checks", y="gira_runtime_s", points="all", color_discrete_sequence=[ui.CORAL],
-                         labels={"gira_runtime_s": "CP-SAT seconds", "n_checks": "candidate checks"})
-            ui.style_fig(fig, 280, legend=False)
+            sc_agg = (sca.groupby("n_checks", as_index=False)
+                      .agg(mean_s=("gira_runtime_s", "mean"), std_s=("gira_runtime_s", "std"),
+                           status=("gira_status", lambda x: "OPTIMAL" if (x == "OPTIMAL").all() else "FEASIBLE (5 s cap)")))
+            sc_agg["size"] = sc_agg["n_checks"].astype(str)
+            sc_agg["label"] = sc_agg["mean_s"].map(lambda v: f"{v:.3f}s" if v < 0.1 else f"{v:.2f}s")
+            fig = px.bar(sc_agg, x="size", y="mean_s", error_y="std_s", text="label", color="status",
+                         color_discrete_map={"OPTIMAL": ui.CORAL, "FEASIBLE (5 s cap)": ui.AMBER},
+                         labels={"mean_s": "CP-SAT seconds", "size": "candidate checks", "status": ""})
+            fig.update_traces(textposition="outside", cliponaxis=False)
+            ui.style_fig(fig, 290, legend=True)
+            fig.update_layout(margin=dict(l=8, r=8, t=22, b=16, autoexpand=True),
+                              legend=dict(orientation="h", y=-0.22, yanchor="top", x=0, title_text=""))
+            fig.update_xaxes(type="category")
+            fig.update_yaxes(range=[0, sc_agg["mean_s"].max() * 1.18])
             st.plotly_chart(fig, width="stretch")
 with c2:
     with ui.card("dl"):
