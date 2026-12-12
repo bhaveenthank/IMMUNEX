@@ -180,11 +180,22 @@ div.st-key-go-coral a{background:#e9653d;} div.st-key-go-teal a{background:#0f5c
 .ix-feed-i .t{font-size:.84rem;color:var(--ink);line-height:1.35;}
 .ix-feed-i .m{font-size:.72rem;color:var(--muted);margin-top:2px;}
 
-.ix-zone{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fbfcfc;}
+.ix-zone{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fbfcfc;overflow:visible;}
 .ix-zone-h{display:flex;justify-content:space-between;font-size:.78rem;font-weight:700;margin-bottom:8px;color:var(--ink);}
 .ix-zone-h span{color:var(--muted);font-weight:600;}
-.ix-tiles{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;}
-.ix-tile{aspect-ratio:1;border-radius:5px;}
+.ix-tiles{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;overflow:visible;}
+.ix-tile{position:relative;aspect-ratio:1;cursor:pointer;}
+.ix-tile-box{display:block;width:100%;height:100%;border-radius:5px;transition:transform .14s ease,box-shadow .14s ease;}
+.ix-tile:hover{z-index:30;}
+.ix-tile:hover .ix-tile-box{transform:scale(1.38);box-shadow:0 4px 12px rgba(16,38,46,.28),0 0 0 2px #fff;}
+.ix-tile::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%) translateY(2px);
+  background:#10262e;color:#fff;font-size:11px;font-weight:600;line-height:1.25;white-space:nowrap;padding:4px 8px;border-radius:7px;
+  pointer-events:none;opacity:0;transition:opacity .12s ease,transform .12s ease;box-shadow:0 8px 18px rgba(16,38,46,.24);}
+.ix-tile:hover::after{opacity:1;transform:translateX(-50%) translateY(0);}
+.ix-tile:nth-child(10n+1)::after,.ix-tile:nth-child(10n+2)::after{left:0;transform:translateY(2px);}
+.ix-tile:nth-child(10n+1):hover::after,.ix-tile:nth-child(10n+2):hover::after{transform:translateY(0);}
+.ix-tile:nth-child(10n+9)::after,.ix-tile:nth-child(10n)::after{left:auto;right:0;transform:translateY(2px);}
+.ix-tile:nth-child(10n+9):hover::after,.ix-tile:nth-child(10n):hover::after{transform:translateY(0);}
 .ix-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.72rem;color:var(--muted);margin-top:10px;align-items:center;}
 .ix-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px;}
 
