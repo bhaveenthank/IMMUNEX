@@ -28,7 +28,7 @@ else:
         ui.section("Session settings", "The budget is the counting time for this session. Blocked bins are never planned.", ico="clock")
         c1, c2 = st.columns([1, 1.4], gap="large")
         default_b = int(eng.cfg["audit"]["budget_minutes"] - eng.cfg["audit"]["exploration_minutes"])
-        budget = c1.slider("Inspection budget (minutes)", 4, 60, default_b)
+        budget = int(c1.number_input("Inspection budget (minutes)", min_value=4, max_value=1440, value=default_b, step=1, key=f"gira_budget_{id(eng)}"))
         checks = eng.make_checks(hyps)
         cand_bins = sorted({c.split(":")[2] for c in checks if c.startswith("COUNT:")})
         state_key = f"gira_blocked_{id(eng)}"
