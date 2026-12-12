@@ -60,8 +60,8 @@ with left:
             bins = sorted(zones[z], key=lambda b: (b.aisle, b.column, b.level, b.bin_id))
             hot = sum(1 for b in bins if br.get(b.bin_id, 0) >= 0.2)
             tiles = "".join(
-                f'<div class="ix-tile" title="{ui.esc(b.bin_id)} · level {b.level} · max score {br.get(b.bin_id, 0):.2f}'
-                f'{"" if b.accessible else " · forklift only"}" style="background:{ui.risk_colour(br.get(b.bin_id, 0), b.accessible)}"></div>'
+                f'<div class="ix-tile" data-tip="{ui.esc(b.bin_id)} · L{b.level} · max score {br.get(b.bin_id, 0):.2f}'
+                f'{"" if b.accessible else " · forklift only"}"><span class="ix-tile-box" style="background:{ui.risk_colour(br.get(b.bin_id, 0), b.accessible)}"></span></div>'
                 for b in bins)
             blocks.append(f'<div class="ix-zone"><div class="ix-zone-h">Zone {ui.esc(z)}<span>{len(bins)} bins · {hot} hot</span></div>'
                           f'<div class="ix-tiles">{tiles}</div></div>')
