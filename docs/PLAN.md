@@ -126,12 +126,12 @@ Also measured: GIRA vs greedy vs risk ranking objective on the *same* planning i
 
 | Area | Files | Owner |
 |---|---|---|
-| Data + simulation | `immunex/ingestion`, `immunex/simulator`, `config/` | (fill in) |
-| Graph + risk + hypotheses | `immunex/intelligence` | (fill in) |
+| Data + simulation | `immunex/ingestion`, `immunex/simulator`, `config/` | Bhaveenthan |
+| Graph + risk + hypotheses | `immunex/intelligence` | Bhaveenthan |
 | GIRA + baselines + evaluation | `immunex/optimization`, `evaluation/`, `scripts/` | Bhaveenthan |
-| App + reconciliation + deployment | `app_pages/`, `immunex/operations`, `immunex/demo` | (fill in) |
+| App + reconciliation + deployment | `app_pages/`, `immunex/operations`, `immunex/demo` | Bhaveenthan, UI/UX polish by Lakshigan |
 
-Everyone must be able to explain their part live. Put real contributions in `CONTRIBUTIONS.md` at the end, based on the git history.
+Everyone must be able to explain their part live. Full contributions are in `CONTRIBUTIONS.md`.
 
 ## 8. Final checklist
 
