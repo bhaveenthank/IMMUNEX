@@ -1,8 +1,8 @@
 # Deploying the prototype (Streamlit Community Cloud, free)
 
 1. Make sure tests pass: `python -m pytest -q`
-2. Push to `main` on GitHub (repo can stay private).
-3. Go to https://share.streamlit.io, sign in with the GitHub account that owns the repo, allow access to private repos when it asks.
+2. Push to `main` on GitHub (the repo is public now).
+3. Go to https://share.streamlit.io, sign in with the GitHub account that owns the repo.
 4. **Create app** -> repo `bhaveenthank/IMMUNEX`, branch `main`, main file `app.py`, Python 3.12 (Advanced settings).
 5. Deploy. First build takes a few minutes (OR-Tools is big).
 6. App settings -> Sharing -> make it public ("This app is public and searchable" off is fine, just "anyone with the link").

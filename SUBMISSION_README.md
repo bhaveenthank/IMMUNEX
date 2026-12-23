@@ -1,5 +1,5 @@
 # IMMUNEX - NEXUS 2026 Round 2
-Team Errorists
+Team Errorists · 1st Runner-up, NEXUS 2026 Ideathon
 
 ## Working prototype
 App: **https://immunex-nexus-comp-uope22.streamlit.app**
@@ -19,8 +19,8 @@ Access: no login needed. Each visitor gets their own demo warehouse, nothing is 
 Use the sidebar to move between pages. Reloading the browser starts a fresh warehouse.
 
 ## Source and reproducibility
-Source: (GitHub link or the attached IMMUNEX_Source.zip)
-Submission version: tag `round2-submission`, commit (fill in)
+Source: https://github.com/bhaveenthank/IMMUNEX (public)
+Round 2 version: commit `b165fee` (main as it was on 12 Dec 2026, before the 14 Dec deadline)
 Results: `results/` (runs.csv, daily.csv, paired_comparisons.csv, summary.csv, scalability.csv, run_manifest.json)
 
 Data: public footwear warehouse dataset (CC BY 4.0) for layout, SKUs and demand, plus our own synthetic operations and faults. The app uses a mock WMS, it does not connect to a live warehouse system.

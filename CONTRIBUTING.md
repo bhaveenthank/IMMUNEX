@@ -38,4 +38,4 @@ Raw dataset only if you need to rebuild the processed files: `python scripts/dow
 | `scripts/` | data download/prepare, training, benchmark, analysis, figures, labels |
 | `app_pages/` | Streamlit pages |
 | `results/` | generated experiment outputs (committed) |
-| `report/` | LaTeX report draft + figures |
+| `report/` | technical report (LaTeX + PDF) and figures |
